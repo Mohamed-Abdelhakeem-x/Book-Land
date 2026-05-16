@@ -1,0 +1,29 @@
+@model IEnumerable<Project.Models.Book>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col" id="book-@item.Id">
+            <div class="card h-100 shadow-sm glassmorphism border-0 book-card">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">@item.Title</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">by @item.Author</h6>
+                    <p class="card-text text-truncate">@item.Description</p>
+                    <p class="card-text text-primary fw-bold">$@item.Price.ToString("0.00")</p>
+                </div>
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="card-footer bg-transparent border-0 text-end">
+                        <button class="btn btn-sm btn-outline-danger delete-btn" data-id="@item.Id">Delete</button>
+                    </div>
+                }
+                else if (User.IsInRole("User"))
+                {
+                    <div class="card-footer bg-transparent border-0 text-end">
+                        <button class="btn btn-sm btn-primary add-to-cart-btn btn-dynamic" data-id="@item.Id">Add to Cart</button>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

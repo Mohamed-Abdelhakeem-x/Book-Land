@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center mt-5">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        if (User.IsInRole("Admin"))
+        {
+            <div class="glassmorphism p-5 rounded">
+                <h1 class="display-4 text-primary fw-bold">Admin Dashboard</h1>
+                <p class="lead">Welcome back, Administrator. You have full access to manage Book Land.</p>
+                <hr class="my-4" />
+                <p>Use the links below to start managing your inventory.</p>
+                <a class="btn btn-primary btn-lg btn-dynamic" asp-controller="Books" asp-action="Index" role="button">Manage Books</a>
+            </div>
+        }
+        else
+        {
+            <div class="glassmorphism p-5 rounded">
+                <h1 class="display-4 text-success fw-bold">Welcome to Book Land</h1>
+                <p class="lead">Browse our wide selection of books. Happy reading!</p>
+                <hr class="my-4" />
+                <a class="btn btn-success btn-lg btn-dynamic" asp-controller="Books" asp-action="Index" role="button">Browse Books</a>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="glassmorphism p-5 rounded">
+            <h1 class="display-4 fw-bold">Welcome to Book Land</h1>
+            <p class="lead">Please log in or register to browse our collection or manage the inventory.</p>
+            <div class="mt-4">
+                <a class="btn btn-primary btn-lg me-2 btn-dynamic" asp-controller="Account" asp-action="Login">Log In</a>
+                <a class="btn btn-outline-primary btn-lg btn-dynamic" asp-controller="Account" asp-action="Register">Register</a>
+            </div>
+        </div>
+    }
+</div>
