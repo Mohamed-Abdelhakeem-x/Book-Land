@@ -55,4 +55,37 @@ public class BooksController : Controller
         }
         return Json(new { success = false, message = "Book not found" });
     }
+
+    [HttpGet]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetBook(int id)
+    {
+        var book = await _context.Books.FindAsync(id);
+        if (book == null) return NotFound();
+        return Json(book);
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Edit([FromBody] Book book)
+    {
+        if (ModelState.IsValid)
+        {
+            try
+            {
+                _context.Update(book);
+                await _context.SaveChangesAsync();
+                return Json(new { success = true });
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!_context.Books.Any(e => e.Id == book.Id))
+                {
+                    return Json(new { success = false, message = "Book not found" });
+                }
+                throw;
+            }
+        }
+        return Json(new { success = false, errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage) });
+    }
 }

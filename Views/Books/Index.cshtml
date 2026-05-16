@@ -59,6 +59,47 @@
             </div>
         </div>
     </div>
+
+    <!-- Edit Book Modal -->
+    <div class="modal fade" id="editBookModal" tabindex="-1" aria-labelledby="editBookModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content glassmorphism border-0">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="editBookModalLabel">Edit Book</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editBookForm">
+                        <input type="hidden" id="EditId" name="Id">
+                        <div class="mb-3">
+                            <label for="EditTitle" class="form-label">Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="EditTitle" name="Title" required>
+                            <div class="invalid-feedback">Please provide a valid title.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="EditAuthor" class="form-label">Author <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="EditAuthor" name="Author" required>
+                            <div class="invalid-feedback">Please provide a valid author.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="EditDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="EditDescription" name="Description" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="EditPrice" class="form-label">Price <span class="text-danger">*</span></label>
+                            <input type="number" step="0.01" class="form-control" id="EditPrice" name="Price" required min="0.01" max="1000">
+                            <div class="invalid-feedback">Please provide a valid price (0.01 - 1000).</div>
+                        </div>
+                        <div id="edit-form-errors" class="text-danger mb-3 d-none"></div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="updateBookBtn">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
 }
 
 @section Scripts {
@@ -134,6 +175,69 @@
                         }
                     });
                 }
+            });
+
+            // Open Edit Modal and Fetch Book Data
+            $(document).on('click', '.edit-btn', function () {
+                var bookId = $(this).data('id');
+                $.ajax({
+                    url: '@Url.Action("GetBook", "Books")',
+                    type: 'GET',
+                    data: { id: bookId },
+                    success: function (data) {
+                        if (data) {
+                            $('#EditId').val(data.id);
+                            $('#EditTitle').val(data.title);
+                            $('#EditAuthor').val(data.author);
+                            $('#EditDescription').val(data.description);
+                            $('#EditPrice').val(data.price);
+                            
+                            $('#editBookForm').removeClass('was-validated');
+                            $('#edit-form-errors').addClass('d-none').html('');
+                            $('#editBookModal').modal('show');
+                        }
+                    },
+                    error: function () {
+                        alert("An error occurred while fetching book details.");
+                    }
+                });
+            });
+
+            // Update Book (AJAX + Validation)
+            $('#updateBookBtn').click(function () {
+                var form = $('#editBookForm')[0];
+                
+                if (!form.checkValidity()) {
+                    $(form).addClass('was-validated');
+                    return;
+                }
+
+                var bookData = {
+                    Id: parseInt($('#EditId').val()),
+                    Title: $('#EditTitle').val(),
+                    Author: $('#EditAuthor').val(),
+                    Description: $('#EditDescription').val(),
+                    Price: parseFloat($('#EditPrice').val())
+                };
+
+                $.ajax({
+                    url: '@Url.Action("Edit", "Books")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(bookData),
+                    success: function (response) {
+                        if (response.success) {
+                            $('#editBookModal').modal('hide');
+                            loadBookList(); 
+                        } else {
+                            var errors = response.errors ? response.errors.join('<br>') : response.message;
+                            $('#edit-form-errors').removeClass('d-none').html(errors);
+                        }
+                    },
+                    error: function () {
+                        alert("An error occurred while updating the book.");
+                    }
+                });
             });
 
             // Add To Cart (AJAX)

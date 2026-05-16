@@ -214,3 +214,4 @@ C:\Users\7akee\source\repos\Project\Project\obj\Debug\net10.0\Project.csproj.Ass
 C:\Users\7akee\source\repos\Project\Project\obj\Debug\net10.0\compressed\ahiv28nna9-{0}-ev3ijjkfka-ev3ijjkfka.gz
 C:\Users\7akee\source\repos\Project\Project\obj\Debug\net10.0\Project.csproj.Up2Date
 C:\Users\7akee\source\repos\Project\Project\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
+C:\Users\7akee\source\repos\Project\Project\obj\Debug\net10.0\Project.sourcelink.json
